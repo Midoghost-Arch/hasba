@@ -37,6 +37,18 @@
   .tile .x{position:absolute;inset-inline-end:5px;top:5px;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#6b7d76;
     font-size:13px;font-weight:800;font-family:inherit;display:grid;place-items:center;padding:0;cursor:pointer;line-height:1;box-shadow:0 1px 2px rgba(15,31,26,.06)}
   .tile .x:active{background:#ffe2e2;color:#b3261e;border-color:#f6dcdc}
+  .tile .rc{display:none;position:absolute;inset-inline-start:6px;top:7px;font-style:normal;font-size:9.5px;font-weight:800;color:#8a5a00;background:#fff3d4;border:1px solid #f1e2b4;border-radius:7px;padding:1px 5px;line-height:1.6}
+  .tile.recalc{border-color:#f0d79a}
+  .tile.recalc:not(.on){background:#fffaf0}
+  .tile.recalc>b{color:#8a5a00}
+  .tile.recalc .rc{display:block}
+  .tile.warn{border-color:#f3c2c2}
+  .tile.warn:not(.on){background:#fff6f6}
+  .tile.warn>b{color:#b3261e}
+  .note{margin:9px 0 0;background:#fff8e6;border:1px solid #f0e0b0;border-radius:13px;padding:8px 12px;font-size:12.5px;font-weight:800;color:#7a5600;line-height:1.65}
+  .note b{color:#5c4000;font-weight:800}
+  .note.warn{background:#fff3f3;border-color:#f3cfcf;color:#a3312a}
+  .note.warn b{color:#8f1f19}
   .calc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-height:98px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
   .calc .expr{font-size:13.5px;font-weight:700;color:#9aa8a2;min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
   .calc .cval{font-size:34px;font-weight:800;letter-spacing:-.6px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
@@ -71,29 +83,31 @@
   <section class="grid6" id="grid6">
     <div class="tile on" data-x="q">
       <button class="x" data-xclear="q" aria-label="مسح الخانة">✕</button>
-      <span>الكمية</span><b id="xq">—</b>
+      <span>الكمية</span><b id="xq">—</b><i class="rc">اتحسبت</i>
     </div>
     <div class="tile" data-x="p">
       <button class="x" data-xclear="p" aria-label="مسح الخانة">✕</button>
-      <span>القيمة (سعر الوحدة)</span><b id="xp">—</b>
+      <span>القيمة (سعر الوحدة)</span><b id="xp">—</b><i class="rc">اتحسبت</i>
     </div>
     <div class="tile" data-x="t">
       <button class="x" data-xclear="t" aria-label="مسح الخانة">✕</button>
-      <span>الإجمالي (ج.م)</span><b id="xt">—</b>
+      <span>الإجمالي (ج.م)</span><b id="xt">—</b><i class="rc">اتحسبت</i>
     </div>
     <div class="tile" data-x="c">
       <button class="x" data-xclear="c" aria-label="مسح الخانة">✕</button>
-      <span>النسبة %</span><b id="xc">—</b>
+      <span>النسبة %</span><b id="xc">—</b><i class="rc">اتحسبت</i>
     </div>
     <div class="tile" data-x="v">
       <button class="x" data-xclear="v" aria-label="مسح الخانة">✕</button>
-      <span>قيمة النسبة (ج.م)</span><b id="xv">—</b>
+      <span>قيمة النسبة (ج.م)</span><b id="xv">—</b><i class="rc">اتحسبت</i>
     </div>
     <div class="tile" data-x="r">
       <button class="x" data-xclear="r" aria-label="مسح الخانة">✕</button>
-      <span>باقي النسبة (ج.م)</span><b id="xr">—</b>
+      <span id="xrl">باقي النسبة (ج.م)</span><b id="xr">—</b><i class="rc">اتحسبت</i>
     </div>
   </section>
+
+  <div class="note hidden" id="mxNote"></div>
 
   <section class="calc hidden" id="calc">
     <div class="expr" id="cexpr">&nbsp;</div>
@@ -225,19 +239,57 @@
     return { v: {}, fixed: {} };
   }
 
+  var LAB = { q: 'الكمية', p: 'القيمة', t: 'الإجمالي', c: 'النسبة', a: 'قيمة النسبة', r: 'باقي النسبة' };
+  var RLAB = 'باقي النسبة (ج.م)';
+
   function paintMX() {
     var res = solveMX();
     mx.out = res;
-    var v = res.v, fixed = res.fixed;
-    for (var i = 0; i < MXK.length; i++) {
-      var k = MXK[i], rk = real(k);
-      var has = (rk in v);
-      var unit = (rk === 'c') ? '%' : '';
-      mxEls[k].innerHTML = has ? (fmt(v[rk]) + (unit ? '<span class="u">' + unit + '</span>' : '')) : '—';
-      var tile = mxEls[k].parentNode;
-      tile.classList.toggle('usr', !!fixed[rk]);
-      tile.classList.toggle('on', mx.f === k);
+    var v = res.v, fixed = res.fixed, i;
+    var notes = [], recalc = {}, warnR = false, zeroT = false;
+
+    /* رقم انت كتبته واتحسب من جديد: لازم يبان مش يتغير في الهدوء */
+    for (i = 0; i < mx.user.length; i++) {
+      var k = mx.user[i];
+      if (mx.v[k] === '' || fixed[k] || !(k in v)) continue;
+      var before = num(mx.v[k]), after = v[k];
+      if (near(before, after)) continue;
+      recalc[k] = true;
+      var drv = [];
+      for (var d = 0; d < mx.user.length; d++) { if (mx.user[d] !== k && fixed[mx.user[d]]) drv.push(LAB[mx.user[d]]); }
+      notes.push({ t: '<b>' + LAB[k] + ' بقت ' + fmt(after) + ' بدل ' + fmt(before) + '</b>'
+        + (drv.length ? ' — الحساب مشي على ' + drv.join('، ') : ''), w: false });
     }
+
+    /* نسبة أكبر من الإجمالي، أو إجمالي صفر */
+    if (('r' in v) && v.t === 0 && (v.a || v.r)) {
+      zeroT = true;
+      notes.push({ t: '<b>الإجمالي صفر</b> — النسبة والباقي مش بيتحسبوا', w: false });
+    } else if (('r' in v) && v.r < 0) {
+      warnR = true;
+      notes.push({ t: '<b>قيمة النسبة أكبر من الإجمالي بـ ' + fmt(-v.r) + ' ج.م</b> — مفيش باقي، دي زيادة', w: true });
+    }
+
+    for (i = 0; i < MXK.length; i++) {
+      var kk = MXK[i], rk = real(kk);
+      var has = (rk in v) && !(rk === 'r' && zeroT);
+      var unit = (rk === 'c') ? '%' : '';
+      var val = (rk === 'r' && warnR) ? -v.r : v[rk];
+      mxEls[kk].innerHTML = has ? (fmt(val) + (unit ? '<span class="u">' + unit + '</span>' : '')) : '—';
+      var tile = mxEls[kk].parentNode;
+      tile.classList.toggle('usr', !!fixed[rk]);
+      tile.classList.toggle('on', mx.f === kk);
+      tile.classList.toggle('recalc', !!recalc[rk]);
+      tile.classList.toggle('warn', warnR && (rk === 'r' || rk === 'c'));
+    }
+    $('xrl').textContent = zeroT ? 'الإجمالي صفر' : (warnR ? 'زيادة عن الإجمالي (ج.م)' : RLAB);
+    var nb = $('mxNote');
+    if (notes.length) {
+      var h = '';
+      for (i = 0; i < notes.length; i++) h += '<div>' + notes[i].t + '</div>';
+      nb.innerHTML = h;
+      nb.className = 'note' + (warnR ? ' warn' : '');
+    } else { nb.innerHTML = ''; nb.className = 'note hidden'; }
   }
 
   function focusMX(k) {
@@ -393,6 +445,7 @@
     $('calc').classList.toggle('hidden', isMx);
     $('padcalc').classList.toggle('hidden', isMx);
     $('hintCalc').classList.toggle('hidden', isMx);
+    if (!isMx) { $('mxNote').innerHTML = ''; $('mxNote').className = 'note hidden'; }
     if (isMx) paintMX(); else paintCalc();
   }
 
