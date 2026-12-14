@@ -27,9 +27,10 @@
   .seg button{flex:1;height:44px;border:0;border-radius:12px;background:transparent;font-family:inherit;font-size:15px;font-weight:800;color:var(--muted);cursor:pointer;padding:0}
   .seg button.on{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(0,168,107,.26)}
   .grid6{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 11px 11px;min-height:82px;
+  .tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 11px 10px;min-height:74px;
     display:flex;flex-direction:column;justify-content:flex-end;gap:1px;cursor:pointer}
   .tile.on{border-color:var(--green);background:var(--green-l)}
+  .tile.wide{grid-column:1/-1;min-height:64px}
   .tile>span{display:block;font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.25;padding-inline-end:24px}
   .tile>b{display:block;font-size:22px;font-weight:800;color:#33433d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.4px}
   .tile>b .u{font-size:12px;font-weight:700;color:#9aa8a2;margin-inline-start:3px;letter-spacing:0}
@@ -40,7 +41,7 @@
   .calc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-height:98px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
   .calc .expr{font-size:13.5px;font-weight:700;color:#9aa8a2;min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
   .calc .cval{font-size:34px;font-weight:800;letter-spacing:-.6px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
-  .pad{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:8px;margin-top:10px;flex:1 1 auto;min-height:200px}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:8px;margin-top:10px;flex:1 1 auto;min-height:180px}
   .pad button{min-height:50px;border-radius:15px;border:1px solid var(--line);background:#fff;font-size:23px;font-weight:800;color:var(--ink);font-family:inherit;cursor:pointer}
   .pad button:active{background:var(--green-l)}
   .pad button.del{background:#fff4f4;color:#b3261e;border-color:#f6dcdc;font-size:20px}
@@ -86,6 +87,10 @@
       <button class="x" data-xclear="c" aria-label="مسح الخانة">✕</button>
       <span>النسبة %</span><b id="xc">—</b>
     </div>
+    <div class="tile wide" data-x="v">
+      <button class="x" data-xclear="v" aria-label="مسح الخانة">✕</button>
+      <span>قيمة النسبة (ج.م)</span><b id="xv">—</b>
+    </div>
     <div class="tile" data-x="a">
       <button class="x" data-xclear="a" aria-label="مسح الخانة">✕</button>
       <span>الإجمالي بعد النسبة (ج.م)</span><b id="xa">—</b>
@@ -96,7 +101,7 @@
     </div>
   </section>
 
-  <p class="note2" id="noteMx">معاك المبلغ بالجنيه؟ اكتبه في خانة «الإجمالي بعد النسبة» — النسبة والباقي هيتحسبوا لوحدهم.</p>
+  <p class="note2" id="noteMx">معاك المبلغ بالجنيه؟ اكتبه في خانة «قيمة النسبة» — النسبة والباقي هيتحسبوا لوحدهم.</p>
 
   <section class="calc hidden" id="calc">
     <div class="expr" id="cexpr">&nbsp;</div>
@@ -153,9 +158,12 @@
   }
 
   /* ================= حساب المستخلص ================= */
-  var MXK = ['q', 'p', 't', 'c', 'a', 'r'];
+  /* «قيمة النسبة» و«الإجمالي بعد النسبة» نفس الرقم (الإجمالي × النسبة)، فبنتعامل معاهم كخانة واحدة داخليًا */
+  var MXK = ['q', 'p', 't', 'c', 'v', 'a', 'r'];
+  var ALIAS = { v: 'a' };
+  function real(k) { return ALIAS[k] || k; }
   var mx = { v: { q: '', p: '', t: '', c: '', a: '', r: '' }, user: [], f: 'q', fresh: false, out: null };
-  var mxEls = { q: $('xq'), p: $('xp'), t: $('xt'), c: $('xc'), a: $('xa'), r: $('xr') };
+  var mxEls = { q: $('xq'), p: $('xp'), t: $('xt'), c: $('xc'), v: $('xv'), a: $('xa'), r: $('xr') };
 
   /* كل قاعدة بتحسب خانة واحدة من خانتين معروفتين */
   var RULES = [
@@ -231,12 +239,12 @@
     mx.out = res;
     var v = res.v, fixed = res.fixed;
     for (var i = 0; i < MXK.length; i++) {
-      var k = MXK[i];
-      var has = (k in v);
-      var unit = (k === 'c') ? '%' : '';
-      mxEls[k].innerHTML = has ? (fmt(v[k]) + (unit ? '<span class="u">' + unit + '</span>' : '')) : '—';
+      var k = MXK[i], rk = real(k);
+      var has = (rk in v);
+      var unit = (rk === 'c') ? '%' : '';
+      mxEls[k].innerHTML = has ? (fmt(v[rk]) + (unit ? '<span class="u">' + unit + '</span>' : '')) : '—';
       var tile = mxEls[k].parentNode;
-      tile.classList.toggle('usr', !!fixed[k]);
+      tile.classList.toggle('usr', !!fixed[rk]);
       tile.classList.toggle('on', mx.f === k);
     }
   }
@@ -249,7 +257,7 @@
   }
 
   function pressMX(k) {
-    var f = mx.f;
+    var f = real(mx.f);
     var cur = mx.v[f];
     if (k === 'del') {
       /* ⌫ بيمسح رقم من اللي انت كتبته — مش بيمسح الخانة كلها */
@@ -269,8 +277,9 @@
   }
 
   function clearMX(k) {
-    mx.v[k] = '';
-    var i = mx.user.indexOf(k);
+    var rk = real(k);
+    mx.v[rk] = '';
+    var i = mx.user.indexOf(rk);
     if (i > -1) mx.user.splice(i, 1);
     mx.f = k;
     mx.fresh = true;
