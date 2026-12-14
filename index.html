@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>حاسبة النسبة</title>
+<title>حاسبة المستخلص</title>
 <meta name="theme-color" content="#00a86b">
-<meta name="description" content="حاسبة نسبة وضرب ومستخلص: النسبة من المبلغ، النسبة المئوية، الضرب، وحساب المستخلص (كمية × قيمة، نسبة، والباقي) — شاشة واحدة.">
+<meta name="description" content="حاسبة المستخلص: كمية × قيمة، نسبة، والباقي — وحاسبة عادية للجمع والطرح والضرب والقسمة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="حاسبة النسبة">
+<meta name="apple-mobile-web-app-title" content="حاسبة المستخلص">
 <style>
   :root{--green:#00a86b;--green-d:#008a57;--green-l:#e7f7f0;--ink:#0f1f1a;--muted:#6b7d76;--line:#e7ecea;--bg:#f4f7f5}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -26,22 +26,6 @@
   .seg{display:flex;gap:5px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px;margin:0 0 9px}
   .seg button{flex:1;height:44px;border:0;border-radius:12px;background:transparent;font-family:inherit;font-size:15px;font-weight:800;color:var(--muted);cursor:pointer;padding:0}
   .seg button.on{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(0,168,107,.26)}
-  .res{display:flex;flex-direction:column;gap:7px}
-  .rrow{background:#fff;border:1px solid var(--line);border-radius:15px;padding:8px 13px;display:flex;align-items:center;gap:10px;justify-content:space-between}
-  .rrow .rt b{display:block;font-size:13px;color:var(--muted);font-weight:700}
-  .rrow .rt span{display:block;font-size:11.5px;color:#9aa8a2;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-  .rrow .rv{font-size:27px;font-weight:800;letter-spacing:-.5px;white-space:nowrap;color:var(--green-d)}
-  .rrow .rv .u{font-size:13px;font-weight:700;color:var(--muted);margin-inline-start:3px;letter-spacing:0}
-  .rrow.big .rv{font-size:36px}
-  .note{background:#fff;border:1px dashed #cfdcd6;border-radius:14px;padding:11px 13px;font-size:13px;color:var(--muted);line-height:1.8}
-  .flds{display:flex;gap:8px;margin-top:9px}
-  .fld{position:relative;flex:1;background:#fff;border:2px solid var(--line);border-radius:14px;padding:7px 12px;padding-inline-end:36px;text-align:start;cursor:pointer}
-  .fld.on{border-color:var(--green);background:var(--green-l)}
-  .fld span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fld b{display:block;font-size:22px;font-weight:800;margin-top:1px;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis}
-  .fld .x{position:absolute;inset-inline-end:5px;top:5px;width:27px;height:27px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#6b7d76;
-    font-size:13px;font-weight:800;font-family:inherit;display:grid;place-items:center;padding:0;cursor:pointer;line-height:1;box-shadow:0 1px 2px rgba(15,31,26,.06)}
-  .fld .x:active{background:#ffe2e2;color:#b3261e;border-color:#f6dcdc}
   .grid6{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 11px 11px;min-height:82px;
     display:flex;flex-direction:column;justify-content:flex-end;gap:1px;cursor:pointer}
@@ -53,10 +37,22 @@
   .tile .x{position:absolute;inset-inline-end:5px;top:5px;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#6b7d76;
     font-size:13px;font-weight:800;font-family:inherit;display:grid;place-items:center;padding:0;cursor:pointer;line-height:1;box-shadow:0 1px 2px rgba(15,31,26,.06)}
   .tile .x:active{background:#ffe2e2;color:#b3261e;border-color:#f6dcdc}
+  .calc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-height:98px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+  .calc .expr{font-size:13.5px;font-weight:700;color:#9aa8a2;min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
+  .calc .cval{font-size:34px;font-weight:800;letter-spacing:-.6px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:8px;margin-top:10px;flex:1 1 auto;min-height:200px}
   .pad button{min-height:50px;border-radius:15px;border:1px solid var(--line);background:#fff;font-size:23px;font-weight:800;color:var(--ink);font-family:inherit;cursor:pointer}
   .pad button:active{background:var(--green-l)}
   .pad button.del{background:#fff4f4;color:#b3261e;border-color:#f6dcdc;font-size:20px}
+  .pad4{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:8px;margin-top:10px;flex:1 1 auto;min-height:230px}
+  .pad4 button{min-height:52px;border-radius:15px;border:1px solid var(--line);background:#fff;font-size:24px;font-weight:800;color:var(--ink);font-family:inherit;cursor:pointer;padding:0}
+  .pad4 button:active{background:var(--green-l)}
+  .pad4 button.op{background:#f3fbf7;border-color:#d9efe6;color:var(--green-d)}
+  .pad4 button.op:active{background:#dcf3e8}
+  .pad4 button.eq{grid-row:span 2;background:var(--green);border-color:var(--green);color:#fff;font-size:26px}
+  .pad4 button.eq:active{background:var(--green-d)}
+  .pad4 button.fn{background:#fff4f4;border-color:#f6dcdc;color:#b3261e;font-size:20px}
+  .pad4 button.wide{grid-column:span 2}
   .clr{width:100%;height:46px;margin-top:7px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:800;color:var(--muted);font-family:inherit;cursor:pointer}
   .clr:active{background:#f1f4f2}
   .hint{font-size:11.5px;color:#9aa8a2;text-align:center;margin:7px 0 0;line-height:1.7}
@@ -65,42 +61,14 @@
 </head>
 <body>
 <div id="app">
-  <header><span class="mark">%</span><h1>حاسبة النسبة</h1></header>
+  <header><span class="mark">%</span><h1>حاسبة المستخلص</h1></header>
 
   <div class="seg">
-    <button class="on" data-m="pct">نسبة</button>
-    <button data-m="mul">ضرب</button>
-    <button data-m="mx">مستخلص</button>
+    <button class="on" data-m="mx">حساب المستخلص</button>
+    <button data-m="calc">حاسبة عادية</button>
   </div>
 
-  <section class="res">
-    <div class="rrow" id="rowPct">
-      <div class="rt"><b>قيمة النسبة</b><span id="s1">النسبة من المبلغ</span></div>
-      <div class="rv" id="v1">—</div>
-    </div>
-    <div class="rrow" id="rowPart">
-      <div class="rt"><b>النسبة المئوية</b><span id="s2">الجزء من المبلغ</span></div>
-      <div class="rv" id="v2">—</div>
-    </div>
-    <div class="rrow big hidden" id="rowMul">
-      <div class="rt"><b>الناتج</b><span id="s3">الرقم الأول × التاني</span></div>
-      <div class="rv" id="v3">—</div>
-    </div>
-    <div class="note hidden" id="note">الأرقام دي مالهاش نسبة واضحة — جرّب وضع «ضرب».</div>
-  </section>
-
-  <section class="flds">
-    <div class="fld on" data-f="a">
-      <button class="x" data-clear="a" aria-label="مسح الخانة">✕</button>
-      <span id="la">المبلغ</span><b id="fa">0</b>
-    </div>
-    <div class="fld" data-f="b">
-      <button class="x" data-clear="b" aria-label="مسح الخانة">✕</button>
-      <span id="lb">النسبة أو الرقم</span><b id="fb">0</b>
-    </div>
-  </section>
-
-  <section class="grid6 hidden" id="grid6">
+  <section class="grid6" id="grid6">
     <div class="tile on" data-x="q">
       <button class="x" data-xclear="q" aria-label="مسح الخانة">✕</button>
       <span>الكمية</span><b id="xq">—</b>
@@ -127,27 +95,49 @@
     </div>
   </section>
 
-  <div class="pad">
+  <section class="calc hidden" id="calc">
+    <div class="expr" id="cexpr">&nbsp;</div>
+    <div class="cval" id="cval">0</div>
+  </section>
+
+  <div class="pad" id="padmx">
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
     <button data-k=".">.</button><button data-k="0">0</button><button data-k="del" class="del">⌫</button>
   </div>
+
+  <div class="pad4 hidden" id="padcalc">
+    <button data-c="C" class="fn">C</button>
+    <button data-c="del" class="fn">⌫</button>
+    <button data-c="÷" class="op">÷</button>
+    <button data-c="×" class="op">×</button>
+    <button data-c="7">7</button>
+    <button data-c="8">8</button>
+    <button data-c="9">9</button>
+    <button data-c="−" class="op">−</button>
+    <button data-c="4">4</button>
+    <button data-c="5">5</button>
+    <button data-c="6">6</button>
+    <button data-c="+" class="op">+</button>
+    <button data-c="1">1</button>
+    <button data-c="2">2</button>
+    <button data-c="3">3</button>
+    <button data-c="=" class="eq">=</button>
+    <button data-c="0" class="wide">0</button>
+    <button data-c=".">.</button>
+  </div>
+
   <button class="clr" id="clr">مسح الكل</button>
-  <p class="hint" id="hintTwo">الخانة اللي عليها إطار أخضر هي اللي بتتكتب فيها. ✕ بتمسح الخانة لوحدها.<br>مفيش تسجيل ولا حفظ: الأرقام بتتمسح أول ما تقفل.</p>
-  <p class="hint hidden" id="hintMx">اكتب أي قيمتين والباقي بيتحسب لوحده. الأخضر اللي انت كتبته، والرمادي محسوب.<br>✕ بتمسح القيمة، و«مسح الكل» بيبدأ من الأول.</p>
+  <p class="hint" id="hintMx">اكتب أي قيمتين والباقي بيتحسب لوحده. الأخضر اللي انت كتبته، والرمادي محسوب.<br>✕ بتمسح القيمة، و«مسح الكل» بيبدأ من الأول.</p>
+  <p class="hint hidden" id="hintCalc">جمع وطرح وضرب وقسمة عادي. = بيطلع الناتج، C بيمسح كل حاجة، و⌫ بيمسح رقم.</p>
 </div>
 
 <script>
 (function () {
   'use strict';
-  var st = { a: '', b: '', f: 'a', m: 'pct' };
   var $ = function (id) { return document.getElementById(id); };
-  var el = {
-    v1: $('v1'), v2: $('v2'), v3: $('v3'), s1: $('s1'), s2: $('s2'), s3: $('s3'),
-    fa: $('fa'), fb: $('fb'), la: $('la'), lb: $('lb'),
-    rowPct: $('rowPct'), rowPart: $('rowPart'), rowMul: $('rowMul'), note: $('note')
-  };
+  var mode = 'mx';
 
   function num(s) { var v = parseFloat(s); return isFinite(v) ? v : 0; }
   function fmt(v) {
@@ -158,56 +148,8 @@
     p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return p.join('.');
   }
-  function show(v) {
-    if (!v) return '0';
-    if (v.charAt(v.length - 1) === '.') return fmt(num(v)) + '.';
-    return fmt(num(v));
-  }
-  function paint() {
-    el.fa.textContent = show(st.a);
-    el.fb.textContent = show(st.b);
-    var A = num(st.a), B = num(st.b);
-    var ok = A > 0 && B > 0;
-    var isMul = st.m === 'mul';
 
-    el.la.textContent = isMul ? 'الرقم الأول' : 'المبلغ';
-    el.lb.textContent = isMul ? 'الرقم التاني' : 'النسبة أو الرقم';
-
-    el.rowMul.classList.toggle('hidden', !isMul);
-    el.rowPct.classList.toggle('hidden', isMul);
-    el.rowPart.classList.toggle('hidden', isMul);
-
-    if (isMul) {
-      el.v3.innerHTML = ok ? fmt(A * B) + '<span class="u">ج.م</span>' : '—';
-      el.s3.textContent = ok ? fmt(A) + ' × ' + fmt(B) : 'الرقم الأول × التاني';
-      el.note.classList.add('hidden');
-      return;
-    }
-
-    /* في وضع النسبة: بنعرض النتيجة بس لو رقمه يخليها منطقية */
-    var pctOk = ok && B <= 1000;
-    var partOk = ok && B <= A;
-    el.v1.innerHTML = pctOk ? fmt(A * B / 100) + '<span class="u">ج.م</span>' : '—';
-    el.v2.innerHTML = partOk ? fmt(B / A * 100) + '<span class="u">%</span>' : '—';
-    el.s1.textContent = pctOk ? fmt(B) + '% من ' + fmt(A) : 'النسبة من المبلغ';
-    el.s2.textContent = partOk ? fmt(B) + ' من ' + fmt(A) : 'الجزء من المبلغ';
-    el.note.classList.toggle('hidden', !(ok && !pctOk && !partOk));
-  }
-  function press(k) {
-    var cur = st[st.f];
-    if (k === 'del') cur = cur.slice(0, -1);
-    else if (k === '.') { if (cur.indexOf('.') > -1) return; cur = cur === '' ? '0.' : cur + '.'; }
-    else { if (cur.replace('.', '').length >= 12) return; cur = (cur === '0' ? '' : cur) + k; }
-    st[st.f] = cur;
-    paint();
-  }
-  function focusField(f) {
-    st.f = f;
-    var bs = document.querySelectorAll('.fld');
-    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].dataset.f === f);
-  }
-
-  /* ================= وضع المستخلص ================= */
+  /* ================= حساب المستخلص ================= */
   var MXK = ['q', 'p', 't', 'c', 'a', 'r'];
   var mx = { v: { q: '', p: '', t: '', c: '', a: '', r: '' }, user: [], f: 'q', fresh: false, out: null };
   var mxEls = { q: $('xq'), p: $('xp'), t: $('xt'), c: $('xc'), a: $('xa'), r: $('xr') };
@@ -333,73 +275,161 @@
     paintMX();
   }
 
+  /* ================= حاسبة عادية ================= */
+  var cs = { entry: '', prev: null, op: null, justEq: false, err: false, lastExpr: '' };
+
+  function resetCalc() { cs = { entry: '', prev: null, op: null, justEq: false, err: false, lastExpr: '' }; }
+
+  function cfmt(v) {
+    if (!isFinite(v)) return 'خطأ';
+    var r = Math.round(v * 1e10) / 1e10;
+    var s = String(r);
+    if (s.indexOf('e') > -1) s = r.toFixed(10).replace(/0+$/, '').replace(/\.$/, '');
+    var neg = s.charAt(0) === '-';
+    if (neg) s = s.slice(1);
+    var p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + p.join('.');
+  }
+
+  function showEntry(s) {
+    if (s === '') return '0';
+    var neg = s.charAt(0) === '-';
+    if (neg) s = s.slice(1);
+    var p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + p.join('.');
+  }
+
+  function calcOp(a, b, op) {
+    if (op === '+') return a + b;
+    if (op === '−') return a - b;
+    if (op === '×') return a * b;
+    if (op === '÷') return b === 0 ? NaN : a / b;
+    return b;
+  }
+
+  function paintCalc() {
+    $('cval').textContent = cs.err ? 'خطأ' : showEntry(cs.entry);
+    var e = '';
+    if (cs.prev !== null && cs.op) e = cfmt(cs.prev) + ' ' + cs.op;
+    else if (cs.justEq) e = cs.lastExpr;
+    $('cexpr').textContent = e || '\u00A0';
+  }
+
+  function pressCalc(k) {
+    if (k === 'C') { resetCalc(); paintCalc(); return; }
+    if (cs.err) { resetCalc(); }
+
+    if (k === 'del') {
+      if (cs.justEq) { cs.entry = ''; cs.justEq = false; cs.lastExpr = ''; }
+      else cs.entry = cs.entry.slice(0, -1);
+      paintCalc(); return;
+    }
+
+    if (k === '.') {
+      if (cs.justEq) { cs.entry = '0.'; cs.justEq = false; cs.lastExpr = ''; }
+      else if (cs.entry.indexOf('.') === -1) cs.entry = (cs.entry === '' ? '0' : cs.entry) + '.';
+      paintCalc(); return;
+    }
+
+    if (k === '+' || k === '−' || k === '×' || k === '÷') {
+      if (cs.entry !== '') {
+        if (cs.prev !== null && cs.op) {
+          var r = calcOp(cs.prev, parseFloat(cs.entry), cs.op);
+          if (!isFinite(r)) { cs.err = true; cs.entry = ''; cs.prev = null; cs.op = null; paintCalc(); return; }
+          cs.prev = r;
+        } else {
+          cs.prev = parseFloat(cs.entry);
+        }
+        cs.entry = '';
+      } else if (cs.prev === null) {
+        cs.prev = 0;
+      }
+      cs.op = k;
+      cs.justEq = false;
+      cs.lastExpr = '';
+      paintCalc(); return;
+    }
+
+    if (k === '=') {
+      if (cs.op === null || cs.prev === null) return;
+      var b = cs.entry === '' ? cs.prev : parseFloat(cs.entry);
+      var res = calcOp(cs.prev, b, cs.op);
+      cs.lastExpr = cfmt(cs.prev) + ' ' + cs.op + ' ' + cfmt(b) + ' =';
+      if (!isFinite(res)) { cs.err = true; cs.entry = ''; cs.prev = null; cs.op = null; }
+      else {
+        cs.entry = String(Math.round(res * 1e10) / 1e10);
+        cs.prev = null; cs.op = null; cs.justEq = true;
+      }
+      paintCalc(); return;
+    }
+
+    /* رقم */
+    if (cs.justEq) { cs.entry = k; cs.justEq = false; cs.lastExpr = ''; }
+    else if (cs.entry === '0') cs.entry = k;
+    else if (cs.entry.replace('.', '').replace('-', '').length < 12) cs.entry += k;
+    paintCalc();
+  }
+
+  /* ================= التبديل بين الوضعين ================= */
   function setMode(m) {
-    st.m = m;
+    mode = m;
     var bs = document.querySelectorAll('.seg button');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].dataset.m === m);
     var isMx = m === 'mx';
-    document.querySelector('.res').classList.toggle('hidden', isMx);
-    document.querySelector('.flds').classList.toggle('hidden', isMx);
     $('grid6').classList.toggle('hidden', !isMx);
-    $('hintTwo').classList.toggle('hidden', isMx);
+    $('padmx').classList.toggle('hidden', !isMx);
     $('hintMx').classList.toggle('hidden', !isMx);
-    if (isMx) paintMX(); else paint();
+    $('calc').classList.toggle('hidden', isMx);
+    $('padcalc').classList.toggle('hidden', isMx);
+    $('hintCalc').classList.toggle('hidden', isMx);
+    if (isMx) paintMX(); else paintCalc();
   }
 
   var segs = document.querySelectorAll('.seg button');
   for (var i = 0; i < segs.length; i++) segs[i].addEventListener('click', function () { setMode(this.dataset.m); });
-
-  var flds = document.querySelectorAll('.fld');
-  for (var j = 0; j < flds.length; j++) flds[j].addEventListener('click', function () { focusField(this.dataset.f); });
-
-  var xs = document.querySelectorAll('.fld .x');
-  for (var k = 0; k < xs.length; k++) {
-    xs[k].addEventListener('click', function (e) {
-      e.stopPropagation();
-      st[this.dataset.clear] = '';
-      focusField(this.dataset.clear);
-      paint();
-    });
-  }
 
   var tiles = document.querySelectorAll('.tile');
   for (var m = 0; m < tiles.length; m++) tiles[m].addEventListener('click', function () { focusMX(this.dataset.x); });
 
   var xcs = document.querySelectorAll('.tile .x');
   for (var n = 0; n < xcs.length; n++) {
-    xcs[n].addEventListener('click', function (e) {
-      e.stopPropagation();
-      clearMX(this.dataset.xclear);
-    });
+    xcs[n].addEventListener('click', function (e) { e.stopPropagation(); clearMX(this.dataset.xclear); });
   }
 
   var keys = document.querySelectorAll('.pad button');
-  for (var q = 0; q < keys.length; q++) {
-    keys[q].addEventListener('click', function () {
-      if (st.m === 'mx') pressMX(this.dataset.k); else press(this.dataset.k);
-    });
-  }
+  for (var q = 0; q < keys.length; q++) keys[q].addEventListener('click', function () { pressMX(this.dataset.k); });
+
+  var ckeys = document.querySelectorAll('.pad4 button');
+  for (var w = 0; w < ckeys.length; w++) ckeys[w].addEventListener('click', function () { pressCalc(this.dataset.c); });
 
   $('clr').addEventListener('click', function () {
-    if (st.m === 'mx') { clearAllMX(); return; }
-    st.a = ''; st.b = ''; focusField('a'); paint();
+    if (mode === 'mx') clearAllMX(); else { resetCalc(); paintCalc(); }
   });
 
   document.addEventListener('keydown', function (e) {
-    var isMx = st.m === 'mx';
-    if (/^[0-9]$/.test(e.key)) { if (isMx) pressMX(e.key); else press(e.key); }
-    else if (e.key === '.' || e.key === ',') { if (isMx) pressMX('.'); else press('.'); }
-    else if (e.key === 'Backspace') { if (isMx) pressMX('del'); else press('del'); }
-    else if (e.key === 'Tab') {
-      e.preventDefault();
-      if (isMx) { var i = MXK.indexOf(mx.f); focusMX(MXK[(i + 1) % MXK.length]); }
-      else focusField(st.f === 'a' ? 'b' : 'a');
+    if (mode === 'mx') {
+      if (/^[0-9]$/.test(e.key)) pressMX(e.key);
+      else if (e.key === '.' || e.key === ',') pressMX('.');
+      else if (e.key === 'Backspace') pressMX('del');
+      else if (e.key === 'Tab') { e.preventDefault(); var i = MXK.indexOf(mx.f); focusMX(MXK[(i + 1) % MXK.length]); }
+      else if (e.key === 'Escape') clearAllMX();
+      return;
     }
-    else if (e.key === 'Escape') { if (isMx) clearAllMX(); else { st.a = ''; st.b = ''; paint(); } }
+    if (/^[0-9]$/.test(e.key)) pressCalc(e.key);
+    else if (e.key === '.' || e.key === ',') pressCalc('.');
+    else if (e.key === '+') pressCalc('+');
+    else if (e.key === '-') pressCalc('−');
+    else if (e.key === '*') pressCalc('×');
+    else if (e.key === '/') { e.preventDefault(); pressCalc('÷'); }
+    else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); pressCalc('='); }
+    else if (e.key === 'Backspace') pressCalc('del');
+    else if (e.key === 'Escape') { resetCalc(); paintCalc(); }
   });
 
-  paint();
   paintMX();
+  paintCalc();
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
   }
