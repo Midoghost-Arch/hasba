@@ -1,5 +1,5 @@
 /* حاسبة النسبة — service worker: تفتح أوفلاين وتجيب أي تحديث أول ما النت يبقى موجود */
-const CACHE = 'hasba-2026-12-13e';
+const CACHE = 'hasba-2026-12-14a';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {
@@ -15,6 +15,11 @@ self.addEventListener('activate', e => {
   );
 });
 
+/* صفحة التطبيق هي بس /hasba/ أو /hasba/index.html — أي حاجة تانية مش بنخزنها مكانها */
+function isShellPage(u) {
+  return u.pathname === '/hasba/' || u.pathname === '/hasba/index.html';
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -25,8 +30,14 @@ self.addEventListener('fetch', e => {
     e.respondWith(
       fetch(req, { cache: 'reload' })
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put('./index.html', copy));
+          let finalUrl;
+          try { finalUrl = new URL(res.url || req.url); } catch (_) { finalUrl = url; }
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          /* بنكتب في الكاش بس لو الرد ده فعلًا صفحة الحاسبة نفسها */
+          if (res.ok && res.type === 'basic' && ct.indexOf('text/html') === 0 && isShellPage(finalUrl)) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => { });
+          }
           return res;
         })
         .catch(() => caches.match('./index.html').then(hit => hit || caches.match('./')))
@@ -36,8 +47,10 @@ self.addEventListener('fetch', e => {
 
   e.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy));
+      if (res.ok && res.type === 'basic') {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => { });
+      }
       return res;
     }))
   );
