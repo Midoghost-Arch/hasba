@@ -27,12 +27,11 @@
   .seg button{flex:1;height:44px;border:0;border-radius:12px;background:transparent;font-family:inherit;font-size:15px;font-weight:800;color:var(--muted);cursor:pointer;padding:0}
   .seg button.on{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(0,168,107,.26)}
   .grid6{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 11px 10px;min-height:74px;
+  .tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 13px 12px;min-height:104px;
     display:flex;flex-direction:column;justify-content:flex-end;gap:1px;cursor:pointer}
   .tile.on{border-color:var(--green);background:var(--green-l)}
-  .tile.wide{grid-column:1/-1;min-height:64px}
-  .tile>span{display:block;font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.25;padding-inline-end:24px}
-  .tile>b{display:block;font-size:22px;font-weight:800;color:#33433d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.4px}
+  .tile>span{display:block;font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.25;padding-inline-end:24px}
+  .tile>b{display:block;font-size:27px;font-weight:800;color:#33433d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.4px}
   .tile>b .u{font-size:12px;font-weight:700;color:#9aa8a2;margin-inline-start:3px;letter-spacing:0}
   .tile.usr>b{color:var(--green-d)}
   .tile .x{position:absolute;inset-inline-end:5px;top:5px;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#6b7d76;
@@ -54,7 +53,6 @@
   .pad4 button.eq:active{background:var(--green-d)}
   .pad4 button.fn{background:#fff4f4;border-color:#f6dcdc;color:#b3261e;font-size:20px}
   .pad4 button.wide{grid-column:span 2}
-  .note2{background:#eefaf4;border:1px solid #d9efe6;border-radius:12px;padding:7px 11px;margin:9px 0 0;font-size:12px;line-height:1.65;color:#3d5a4f;font-weight:700}
   .clr{width:100%;height:44px;margin-top:7px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:800;color:var(--muted);font-family:inherit;cursor:pointer}
   .clr:active{background:#f1f4f2}
   .hint{font-size:11.5px;color:#9aa8a2;text-align:center;margin:7px 0 0;line-height:1.7}
@@ -87,21 +85,15 @@
       <button class="x" data-xclear="c" aria-label="مسح الخانة">✕</button>
       <span>النسبة %</span><b id="xc">—</b>
     </div>
-    <div class="tile wide" data-x="v">
+    <div class="tile" data-x="v">
       <button class="x" data-xclear="v" aria-label="مسح الخانة">✕</button>
       <span>قيمة النسبة (ج.م)</span><b id="xv">—</b>
-    </div>
-    <div class="tile" data-x="a">
-      <button class="x" data-xclear="a" aria-label="مسح الخانة">✕</button>
-      <span>الإجمالي بعد النسبة (ج.م)</span><b id="xa">—</b>
     </div>
     <div class="tile" data-x="r">
       <button class="x" data-xclear="r" aria-label="مسح الخانة">✕</button>
       <span>باقي النسبة (ج.م)</span><b id="xr">—</b>
     </div>
   </section>
-
-  <p class="note2" id="noteMx">معاك المبلغ بالجنيه؟ اكتبه في خانة «قيمة النسبة» — النسبة والباقي هيتحسبوا لوحدهم.</p>
 
   <section class="calc hidden" id="calc">
     <div class="expr" id="cexpr">&nbsp;</div>
@@ -137,7 +129,6 @@
   </div>
 
   <button class="clr" id="clr">مسح الكل</button>
-  <p class="hint" id="hintMx">اكتب أي قيمتين والباقي بيتحسب لوحده. الأخضر اللي انت كتبته، والرمادي محسوب.<br>✕ بتمسح القيمة، و«مسح الكل» بيبدأ من الأول.</p>
   <p class="hint hidden" id="hintCalc">جمع وطرح وضرب وقسمة عادي. = بيطلع الناتج، C بيمسح كل حاجة، و⌫ بيمسح رقم.</p>
 </div>
 
@@ -159,11 +150,11 @@
 
   /* ================= حساب المستخلص ================= */
   /* «قيمة النسبة» و«الإجمالي بعد النسبة» نفس الرقم (الإجمالي × النسبة)، فبنتعامل معاهم كخانة واحدة داخليًا */
-  var MXK = ['q', 'p', 't', 'c', 'v', 'a', 'r'];
+  var MXK = ['q', 'p', 't', 'c', 'v', 'r'];
   var ALIAS = { v: 'a' };
   function real(k) { return ALIAS[k] || k; }
   var mx = { v: { q: '', p: '', t: '', c: '', a: '', r: '' }, user: [], f: 'q', fresh: false, out: null };
-  var mxEls = { q: $('xq'), p: $('xp'), t: $('xt'), c: $('xc'), v: $('xv'), a: $('xa'), r: $('xr') };
+  var mxEls = { q: $('xq'), p: $('xp'), t: $('xt'), c: $('xc'), v: $('xv'), r: $('xr') };
 
   /* كل قاعدة بتحسب خانة واحدة من خانتين معروفتين */
   var RULES = [
@@ -399,8 +390,6 @@
     var isMx = m === 'mx';
     $('grid6').classList.toggle('hidden', !isMx);
     $('padmx').classList.toggle('hidden', !isMx);
-    $('hintMx').classList.toggle('hidden', !isMx);
-    $('noteMx').classList.toggle('hidden', !isMx);
     $('calc').classList.toggle('hidden', isMx);
     $('padcalc').classList.toggle('hidden', isMx);
     $('hintCalc').classList.toggle('hidden', isMx);
