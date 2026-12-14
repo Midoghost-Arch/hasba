@@ -43,10 +43,10 @@
     font-size:13px;font-weight:800;font-family:inherit;display:grid;place-items:center;padding:0;cursor:pointer;line-height:1;box-shadow:0 1px 2px rgba(15,31,26,.06)}
   .fld .x:active{background:#ffe2e2;color:#b3261e;border-color:#f6dcdc}
   .grid6{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 11px;min-height:78px;
+  .tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 11px;min-height:82px;
     display:flex;flex-direction:column;justify-content:center;gap:2px;cursor:pointer}
   .tile.on{border-color:var(--green);background:var(--green-l)}
-  .tile>span{display:block;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline-end:24px}
+  .tile>span{display:block;font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.25;padding-inline-end:24px}
   .tile>b{display:block;font-size:22px;font-weight:800;color:#33433d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.4px}
   .tile>b .u{font-size:12px;font-weight:700;color:#9aa8a2;margin-inline-start:3px;letter-spacing:0}
   .tile.usr>b{color:var(--green-d)}
@@ -111,7 +111,7 @@
     </div>
     <div class="tile" data-x="t">
       <button class="x" data-xclear="t" aria-label="مسح الخانة">✕</button>
-      <span>الإجمالي</span><b id="xt">—</b>
+      <span>الإجمالي (ج.م)</span><b id="xt">—</b>
     </div>
     <div class="tile" data-x="c">
       <button class="x" data-xclear="c" aria-label="مسح الخانة">✕</button>
@@ -119,11 +119,11 @@
     </div>
     <div class="tile" data-x="a">
       <button class="x" data-xclear="a" aria-label="مسح الخانة">✕</button>
-      <span>الإجمالي بعد النسبة</span><b id="xa">—</b>
+      <span>الإجمالي بعد النسبة (ج.م)</span><b id="xa">—</b>
     </div>
     <div class="tile" data-x="r">
       <button class="x" data-xclear="r" aria-label="مسح الخانة">✕</button>
-      <span>باقي النسبة</span><b id="xr">—</b>
+      <span>باقي النسبة (ج.م)</span><b id="xr">—</b>
     </div>
   </section>
 
@@ -288,7 +288,7 @@
     for (var i = 0; i < MXK.length; i++) {
       var k = MXK[i];
       var has = (k in v);
-      var unit = (k === 'c') ? '%' : (k === 'q' ? '' : 'ج.م');
+      var unit = (k === 'c') ? '%' : '';
       mxEls[k].innerHTML = has ? (fmt(v[k]) + (unit ? '<span class="u">' + unit + '</span>' : '')) : '—';
       var tile = mxEls[k].parentNode;
       tile.classList.toggle('usr', !!fixed[k]);
