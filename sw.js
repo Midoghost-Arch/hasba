@@ -1,5 +1,5 @@
 /* حاسبة النسبة — service worker: تفتح أوفلاين وتجيب أي تحديث أول ما النت يبقى موجود */
-const CACHE = 'hasba-2026-12-14b';
+const CACHE = 'hasba-2026-12-14c';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {
